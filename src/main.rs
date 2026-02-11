@@ -58,6 +58,9 @@ struct AmiUploader {
     /// Name of the new AMI image
     #[structopt(short, long)]
     name: String,
+    /// Image Architecture
+    #[structopt(long)]
+    arch: String,
 }
 
 static PACKAGES: &[&str] = &[
@@ -144,6 +147,7 @@ async fn run_upload_cmd(upload: AmiUploader) {
     let source_path = upload.image;
     let new_image_name = upload.name;
     let new_image_ena = upload.ena;
+    let new_image_arch = upload.arch;
     let file_name = source_path
         .file_name()
         .expect("file extention")
@@ -182,7 +186,7 @@ async fn run_upload_cmd(upload: AmiUploader) {
     })
     .await;
     let ami_id = log_section([4, total_steps], "Registering new AWS AMI image...", || {
-        ops::ec2_register_image(&ec2_client, &snap_task_id, &new_image_name, &new_image_ena)
+        ops::ec2_register_image(&ec2_client, &snap_task_id, &new_image_name, &new_image_ena, &new_image_arch)
     })
     .await;
     println!(

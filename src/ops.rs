@@ -85,6 +85,7 @@ pub async fn ec2_register_image(
     snapshot_id: &SnapshotId,
     image_name: &str,
     image_ena: &bool,
+    image_arch: &str,
 ) -> ImageId {
     let block_device_mappings = rusoto_ec2::BlockDeviceMapping{
         device_name: Some(String::from("/dev/sda1")),
@@ -96,7 +97,7 @@ pub async fn ec2_register_image(
         ..Default::default()
     };
     let request = rusoto_ec2::RegisterImageRequest{
-        architecture: Some(String::from("x86_64")),
+        architecture: Some(String::from(image_arch)),
         root_device_name: Some(String::from("/dev/sda1")),
         virtualization_type: Some(String::from("hvm")),
         block_device_mappings: Some(vec![
